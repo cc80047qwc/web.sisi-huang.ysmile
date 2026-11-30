@@ -419,7 +419,7 @@
   <header>
     <div class="container nav">
       <a class="logo" href="#home">Y'smile<span>✿</span></a>
-      <button class="menu-toggle" id="menuToggle" aria-label="開啟選單">☰</button>
+      <button class="menu-toggle" id="menuToggle" aria-label="開啟選單" aria-controls="navLinks" aria-expanded="false">☰</button>
       <nav class="nav-links" id="navLinks">
         <a href="#home">HOME</a><a href="#flowers">FLOWERS</a><a href="#custom">CUSTOM</a>
         <a href="#gallery">GALLERY</a><a href="#order">ORDER INFO</a><a href="#contact">CONTACT</a>
@@ -516,9 +516,9 @@
       <div class="container">
         <div class="section-head"><div class="eyebrow">Our works · Floral stories</div><h2>每一朵花，都有自己的故事。</h2><p>從永生花的細緻到毛根花的手作溫度，收藏每一份送禮心意與生活靈感。以下圖片為暫用示意照，之後可直接替換成你的實際作品。</p></div>
         <div class="filters" id="filters">
-          <button class="filter-btn active" data-filter="all">全部作品</button>
-          <button class="filter-btn" data-filter="preserved">永生花</button>
-          <button class="filter-btn" data-filter="chenille">毛根花</button>
+          <button class="filter-btn active" data-filter="all" aria-pressed="true">全部作品</button>
+          <button class="filter-btn" data-filter="preserved" aria-pressed="false">永生花</button>
+          <button class="filter-btn" data-filter="chenille" aria-pressed="false">毛根花</button>
         </div>
         <div class="gallery-grid">
           <article class="gallery-item" data-category="preserved">
@@ -657,17 +657,23 @@
     // 手機版導覽選單
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
-    menuToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+    const syncMenuState = () => {
+      const open = navLinks.classList.contains('open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
+    };
+    menuToggle.addEventListener('click', () => { navLinks.classList.toggle('open'); syncMenuState(); });
     navLinks.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => navLinks.classList.remove('open'));
+      link.addEventListener('click', () => { navLinks.classList.remove('open'); syncMenuState(); });
     });
     // 作品集分類篩選
     const filterButtons = document.querySelectorAll('.filter-btn');
     const galleryItems = document.querySelectorAll('.gallery-item');
     filterButtons.forEach(button => {
       button.addEventListener('click', () => {
-        filterButtons.forEach(item => item.classList.remove('active'));
+        filterButtons.forEach(item => { item.classList.remove('active'); item.setAttribute('aria-pressed', 'false'); });
         button.classList.add('active');
+        button.setAttribute('aria-pressed', 'true');
         const filter = button.dataset.filter;
         galleryItems.forEach(item => {
           item.classList.toggle('hidden', filter !== 'all' && item.dataset.category !== filter);
