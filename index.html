@@ -355,6 +355,8 @@
     .contact-copy h2 { color: var(--brown); font: 400 38px/1.3 Georgia, "Noto Serif TC", serif; }
     .contact-copy p { color: var(--muted); font-size: 14px; }
     .contact-detail { margin-top: 25px; color: var(--muted); font-size: 13px; }
+    /* keeps text positions identical to the unwrapped glyph (sub-pixel rounding of the split text run) */
+    .contact-detail p span { margin-right: -0.015625px; }
     form { background: linear-gradient(145deg, #f2f7f4, #f8f5ec); border: 1px solid var(--line); padding: 28px; border-radius: 14px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 15px; }
@@ -418,13 +420,13 @@
   <div class="announcement">Y'smile 花藝訂製｜永生花・毛根花</div>
   <header>
     <div class="container nav">
-      <a class="logo" href="#home">Y'smile<span>✿</span></a>
+      <a class="logo" href="#home">Y'smile<span aria-hidden="true">✿</span></a>
       <button class="menu-toggle" id="menuToggle" aria-label="開啟選單" aria-controls="navLinks" aria-expanded="false">☰</button>
       <nav class="nav-links" id="navLinks">
         <a href="#home">HOME</a><a href="#flowers">FLOWERS</a><a href="#custom">CUSTOM</a>
         <a href="#gallery">GALLERY</a><a href="#order">ORDER INFO</a><a href="#contact">CONTACT</a>
       </nav>
-      <a class="nav-cta" href="#contact">詢問訂購 ↗</a>
+      <a class="nav-cta" href="#contact" aria-label="詢問訂購"><span>詢問訂購 <span aria-hidden="true">↗</span></span></a>
     </div>
   </header>
   <main>
@@ -618,10 +620,10 @@
           <h2>Let's make<br>something beautiful.</h2>
           <p>告訴我們你的花藝需求，讓 Y'smile 為你打造專屬花禮。送出需求後，請等待我們與你聯繫確認報價及交期。</p>
           <div class="contact-detail">
-            <p>✿ 商品系列｜永生花 4 款・毛根花 4 款</p>
-            <p>✿ 品牌包裝｜天空藍包裝紙・白色緞帶</p>
-            <p>✿ 訂購方式｜網站需求表單</p>
-            <p>✿ 客製化｜依需求另行報價</p>
+            <p><span aria-hidden="true">✿</span> 商品系列｜永生花 4 款・毛根花 4 款</p>
+            <p><span aria-hidden="true">✿</span> 品牌包裝｜天空藍包裝紙・白色緞帶</p>
+            <p><span aria-hidden="true">✿</span> 訂購方式｜網站需求表單</p>
+            <p><span aria-hidden="true">✿</span> 客製化｜依需求另行報價</p>
           </div>
         </div>
         <form id="orderForm">
@@ -638,7 +640,7 @@
 
             <div class="field"><label for="date">希望取貨日期</label><input id="date" name="date" type="date"></div>
             <div class="field full"><label for="details">其他需求</label><textarea id="details" name="details" placeholder="如有特別需求請填寫"></textarea></div>
-            <div class="field full"><button class="btn" type="submit">送出訂購需求 ↗</button><p class="form-help">送出後將寫入 Google 試算表並寄送 Email 通知；訂單仍須經 Y'smile 報價及確認後才成立。</p><div class="form-message" id="formMessage" role="status"></div></div>
+            <div class="field full"><button class="btn" type="submit" aria-label="送出訂購需求"><span>送出訂購需求 <span aria-hidden="true">↗</span></span></button><p class="form-help">送出後將寫入 Google 試算表並寄送 Email 通知；訂單仍須經 Y'smile 報價及確認後才成立。</p><div class="form-message" id="formMessage" role="status"></div></div>
           </div>
         </form>
       </div>
@@ -646,7 +648,7 @@
   </main>
   <footer>
     <div class="container">
-      <div class="footer-logo">Y'smile ✿</div>
+      <div class="footer-logo">Y'smile <span aria-hidden="true">✿</span></div>
       <div class="footer-tagline">Bloom Your Life, Smile Along the Way.</div>
       <div>用花傳遞心意，讓每一天都值得微笑。</div>
       <div class="footer-links"><a href="#flowers">花藝商品</a><a href="#custom">客製化服務</a><a href="#gallery">作品集</a><a href="#order">訂購須知</a><a href="#contact">聯絡我們</a></div>
@@ -836,6 +838,7 @@
         return;
       }
       submitButton.disabled = true;
+      submitButton.removeAttribute('aria-label');
       submitButton.textContent = '訂單送出中…';
       formMessage.style.display = 'block';
       formMessage.textContent = '正在送出訂單資料，請稍候…';
@@ -862,7 +865,8 @@
         const pre = document.createElement('pre'); pre.style.cssText = 'white-space:pre-wrap;font:12px/1.7 inherit;margin:12px 0 0'; pre.textContent = summary; formMessage.appendChild(pre);
       } finally {
         submitButton.disabled = false;
-        submitButton.textContent = '送出訂購需求 ↗';
+        submitButton.setAttribute('aria-label', '送出訂購需求');
+        submitButton.innerHTML = '<span>送出訂購需求 <span aria-hidden="true">↗</span></span>';
       }
     });
   </script>
