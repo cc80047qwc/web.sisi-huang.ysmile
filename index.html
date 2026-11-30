@@ -360,6 +360,7 @@
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 15px; }
     .field.full { grid-column: 1 / -1; }
     label { color: var(--brown); font-size: 12px; font-weight: 700; }
+    .field-label { color: var(--brown); font-size: 12px; font-weight: 700; }
     input, select, textarea { width: 100%; border: 1px solid #dce5e8; background: white; border-radius: 7px; padding: 11px 12px; color: var(--ink); outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--pink-dark); box-shadow: 0 0 0 3px rgba(139,199,226,.16); }
     textarea { resize: vertical; min-height: 105px; }
@@ -629,9 +630,9 @@
             <div class="field"><label for="contactWay">聯絡方式 *</label><input id="contactWay" name="contact" required placeholder="電話、Email 或 IG 帳號"></div>
 
             <div class="field full">
-              <label>訂購商品 *</label>
+              <div class="field-label" id="orderItemsLabel">訂購商品 *</div>
               <p class="form-help" style="margin:0 0 8px">可在同一筆需求中選購不同商品；每項商品請分別選擇數量、色系及預算。</p>
-              <div id="orderItems" class="order-items"></div>
+              <div id="orderItems" class="order-items" role="group" aria-labelledby="orderItemsLabel"></div>
               <button type="button" class="btn btn-light add-item-btn" id="addOrderItem">＋ 新增商品欄位</button>
             </div>
 
@@ -738,17 +739,21 @@
       budget.appendChild(quote);
     }
 
+    let itemSerial = 0;
     function addItem() {
       const number = orderItems.children.length + 1;
+      const serial = ++itemSerial;
       const item = document.createElement('div');
       item.className = 'order-item';
+      item.setAttribute('role', 'group');
+      item.setAttribute('aria-labelledby', `orderItem${serial}Title`);
       item.innerHTML = `
-        <div class="order-item-head"><span>商品項目 ${number}</span>${number > 1 ? '<button type="button" class="remove-item">移除此商品</button>' : ''}</div>
+        <div class="order-item-head"><span id="orderItem${serial}Title">商品項目 ${number}</span>${number > 1 ? '<button type="button" class="remove-item">移除此商品</button>' : ''}</div>
         <div class="order-item-fields">
-          <div class="field"><label>選擇商品 *</label><select class="item-product" required>${makeOptions(productChoices, '請選擇商品')}</select></div>
-          <div class="field"><label>訂購數量 *</label><input class="item-quantity" type="number" min="1" step="1" value="1" required></div>
-          <div class="field"><label>喜歡的色系</label><select class="item-color">${makeOptions(colorChoices, '請選擇色系')}</select></div>
-          <div class="field"><label>此項預算範圍</label><select class="item-budget" disabled><option value="">請先選擇商品</option></select><p class="form-help item-price-hint" aria-live="polite">請先選擇商品及數量。</p></div>
+          <div class="field"><label for="orderItem${serial}Product">選擇商品 *</label><select id="orderItem${serial}Product" class="item-product" required>${makeOptions(productChoices, '請選擇商品')}</select></div>
+          <div class="field"><label for="orderItem${serial}Quantity">訂購數量 *</label><input id="orderItem${serial}Quantity" class="item-quantity" type="number" min="1" step="1" value="1" required></div>
+          <div class="field"><label for="orderItem${serial}Color">喜歡的色系</label><select id="orderItem${serial}Color" class="item-color">${makeOptions(colorChoices, '請選擇色系')}</select></div>
+          <div class="field"><label for="orderItem${serial}Budget">此項預算範圍</label><select id="orderItem${serial}Budget" class="item-budget" disabled><option value="">請先選擇商品</option></select><p class="form-help item-price-hint" aria-live="polite">請先選擇商品及數量。</p></div>
         </div>`;
       orderItems.appendChild(item);
       item.querySelector('.item-product').addEventListener('change', () => updateItemBudget(item));
